@@ -31,8 +31,7 @@ extension IETF.RFC.`8439`.AEAD {
 
     /// The one-time Poly1305 key for `nonce` (section 2.6): the first half of key stream block 0.
     public static func oneTimeKey(key: IETF.RFC.`8439`.Key, nonce: IETF.RFC.`8439`.Nonce) -> IETF.RFC.`8439`.Key {
-        // 32 octets of a 64-octet block always make a key.
-        IETF.RFC.`8439`.Key(Array(IETF.RFC.`8439`.ChaCha20.block(key: key, counter: 0, nonce: nonce).prefix(32)))!
+        IETF.RFC.`8439`.Key(half: IETF.RFC.`8439`.ChaCha20.block(key: key, counter: 0, nonce: nonce))
     }
 
     static func tag(of ciphertext: [UInt8], key: IETF.RFC.`8439`.Key, nonce: IETF.RFC.`8439`.Nonce, associated: [UInt8]) -> [UInt8] {

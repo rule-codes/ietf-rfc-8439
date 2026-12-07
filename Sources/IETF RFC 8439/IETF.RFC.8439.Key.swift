@@ -11,6 +11,11 @@ extension IETF.RFC.`8439` {
             guard bytes.count == Self.length else { return nil }
             self.bytes = bytes
         }
+
+        /// The first 32 octets of one 64-octet key stream block.
+        init(half block: [UInt8]) {
+            self.bytes = Array(block.prefix(Self.length))
+        }
     }
 }
 
