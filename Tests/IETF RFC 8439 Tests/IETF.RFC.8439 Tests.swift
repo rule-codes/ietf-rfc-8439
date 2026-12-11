@@ -100,3 +100,16 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
         #expect(IETF.RFC.`8439`.Nonce(Array(1...13)) == nil)
     }
 }
+
+extension `IETF.RFC.8439 Tests`.Test.Unit {
+    @Test
+    func `sealing draws no randomness of its own, so the same key, nonce and text seal to the same octets`() throws {
+        let key = try #require(IETF.RFC.`8439`.Key(Array(1...32)))
+        let nonce = try #require(IETF.RFC.`8439`.Nonce(Array(1...12)))
+        let plaintext = Array("one message".utf8)
+        let first = IETF.RFC.`8439`.AEAD.sealed(plaintext, key: key, nonce: nonce, associated: [7])
+        let second = IETF.RFC.`8439`.AEAD.sealed(plaintext, key: key, nonce: nonce, associated: [7])
+        #expect(first == second)
+        #expect(first.count == plaintext.count + IETF.RFC.`8439`.Poly1305.length)
+    }
+}
