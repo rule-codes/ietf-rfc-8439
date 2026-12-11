@@ -1,13 +1,8 @@
 extension IETF.RFC.`8439` {
-
-    /// The ChaCha20 cipher (sections 2.1 to 2.4): 20 rounds over a 256-bit key, a 32-bit block counter and a
-    /// 96-bit nonce.
-    public enum ChaCha20 {}
+    @frozen public enum ChaCha20 {}
 }
 
 extension IETF.RFC.`8439`.ChaCha20 {
-
-    /// The 64 octets of key stream for one block (section 2.3).
     public static func block(key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
         var state: [UInt32] = [0x6170_7865, 0x3320_646e, 0x7962_2d32, 0x6b20_6574]
         state += Self.words(key.bytes)
@@ -36,8 +31,6 @@ extension IETF.RFC.`8439`.ChaCha20 {
         return bytes
     }
 
-    /// `text` with the key stream added to it, starting at block `counter` (section 2.4). The same call turns
-    /// plaintext into ciphertext and ciphertext into plaintext.
     public static func applied(to text: [UInt8], key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
         var result: [UInt8] = []
         result.reserveCapacity(text.count)
@@ -55,7 +48,6 @@ extension IETF.RFC.`8439`.ChaCha20 {
         return result
     }
 
-    /// The quarter round on four words of the state (sections 2.1 and 2.2).
     static func quarter(_ state: inout [UInt32], _ a: Int, _ b: Int, _ c: Int, _ d: Int) {
         state[a] &+= state[b]
         state[d] = Self.rolled(state[d] ^ state[a], 16)
@@ -71,7 +63,6 @@ extension IETF.RFC.`8439`.ChaCha20 {
         word << bits | word >> (32 - bits)
     }
 
-    /// `bytes` as little-endian 32-bit words.
     static func words(_ bytes: [UInt8]) -> [UInt32] {
         stride(from: 0, to: bytes.count, by: 4).map { index in
             UInt32(bytes[index]) | UInt32(bytes[index + 1]) << 8 | UInt32(bytes[index + 2]) << 16 | UInt32(bytes[index + 3]) << 24

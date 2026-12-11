@@ -1,19 +1,11 @@
 extension IETF.RFC.`8439` {
-
-    /// The Poly1305 one-time authenticator (section 2.5): a 16-octet tag of a message under a 32-octet key that is
-    /// used for one message only.
-    public enum Poly1305 {}
+    @frozen public enum Poly1305 {}
 }
 
 extension IETF.RFC.`8439`.Poly1305 {
-
-    /// The number of octets in a tag.
     public static let length = 16
 
-    /// The tag of `message` under the one-time `key`: the message as a polynomial in `r` modulo 2^130 - 5, plus
-    /// `s`, where `r` is the clamped first half of the key and `s` its second half.
     public static func tag(for message: [UInt8], key: IETF.RFC.`8439`.Key) -> [UInt8] {
-        // WHY: the accumulator and `r` are held as five 26-bit limbs, so that every product fits in 64 bits.
         let k = key.bytes
         let mask: UInt64 = 0x3ff_ffff
         let r0 = Self.word(k, 0) & 0x3ff_ffff
@@ -64,7 +56,6 @@ extension IETF.RFC.`8439`.Poly1305 {
             h1 += carry
         }
 
-        // WHY: carry fully, then subtract 2^130 - 5 once when the accumulator is at least that.
         var carry = h1 >> 26
         h1 &= mask
         h2 += carry
@@ -94,7 +85,6 @@ extension IETF.RFC.`8439`.Poly1305 {
         carry = g3 >> 26
         g3 &= mask
         let g4 = h4 + carry
-        // WHY: `reduced` is all ones when h + 5 reached 2^130, which is when h is at least 2^130 - 5.
         let reduced: UInt64 = 0 &- (g4 >> 26)
         let kept = ~reduced
         h0 = (h0 & kept) | (g0 & reduced)
@@ -103,7 +93,6 @@ extension IETF.RFC.`8439`.Poly1305 {
         h3 = (h3 & kept) | (g3 & reduced)
         h4 = (h4 & kept) | (g4 & mask & reduced)
 
-        // WHY: the tag is the low 128 bits as four 32-bit words, plus `s`.
         let w0 = (h0 | h1 << 26) & 0xffff_ffff
         let w1 = (h1 >> 6 | h2 << 20) & 0xffff_ffff
         let w2 = (h2 >> 12 | h3 << 14) & 0xffff_ffff
@@ -121,7 +110,6 @@ extension IETF.RFC.`8439`.Poly1305 {
         return tag
     }
 
-    /// The little-endian 32-bit word at `offset` in `bytes`.
     static func word(_ bytes: [UInt8], _ offset: Int) -> UInt64 {
         UInt64(bytes[offset]) | UInt64(bytes[offset + 1]) << 8 | UInt64(bytes[offset + 2]) << 16 | UInt64(bytes[offset + 3]) << 24
     }
