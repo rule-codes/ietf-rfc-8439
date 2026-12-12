@@ -7,8 +7,11 @@ extension IETF.RFC.`8439` {
             self.bytes = bytes
         }
 
-        init(half block: [UInt8]) {
-            self.bytes = Array(block.prefix(Self.length))
+        init(half stream: Swift.InlineArray<64, UInt8>) {
+            var bytes: [UInt8] = []
+            bytes.reserveCapacity(Self.length)
+            for index in 0..<Self.length { bytes.append(stream[index]) }
+            self.bytes = bytes
         }
     }
 }
