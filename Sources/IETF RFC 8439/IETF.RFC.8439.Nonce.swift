@@ -1,5 +1,5 @@
 extension IETF.RFC.`8439` {
-    @frozen public struct Nonce: Sendable, Hashable {
+    @frozen public struct Nonce: Hashable {
         public let bytes: [UInt8]
 
         public init?(_ bytes: [UInt8]) {

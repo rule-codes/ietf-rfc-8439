@@ -14,7 +14,7 @@ extension IETF.RFC.`8439`.ChaCha20 {
     public static func applied(to text: [UInt8], key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
         var result: [UInt8] = []
         result.reserveCapacity(text.count)
-        Self.apply(text[...], into: &result, key: key, counter: counter, nonce: nonce)
+        Self.apply(ArraySlice(text), into: &result, key: key, counter: counter, nonce: nonce)
         return result
     }
 

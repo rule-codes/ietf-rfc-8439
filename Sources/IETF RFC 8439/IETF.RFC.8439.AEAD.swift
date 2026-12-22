@@ -6,8 +6,8 @@ extension IETF.RFC.`8439`.AEAD {
     public static func sealed(_ plaintext: [UInt8], key: IETF.RFC.`8439`.Key, nonce: IETF.RFC.`8439`.Nonce, associated: [UInt8] = []) -> [UInt8] {
         var sealed: [UInt8] = []
         sealed.reserveCapacity(plaintext.count + IETF.RFC.`8439`.Poly1305.length)
-        IETF.RFC.`8439`.ChaCha20.apply(plaintext[...], into: &sealed, key: key, counter: 1, nonce: nonce)
-        let tag = Self.tag(of: sealed[...], key: key, nonce: nonce, associated: associated)
+        IETF.RFC.`8439`.ChaCha20.apply(ArraySlice(plaintext), into: &sealed, key: key, counter: 1, nonce: nonce)
+        let tag = Self.tag(of: ArraySlice(sealed), key: key, nonce: nonce, associated: associated)
         for index in 0..<IETF.RFC.`8439`.Poly1305.length { sealed.append(tag[index]) }
         return sealed
     }
@@ -39,7 +39,7 @@ extension IETF.RFC.`8439`.AEAD {
         associated: [UInt8]
     ) -> Swift.InlineArray<16, UInt8> {
         var mac = IETF.RFC.`8439`.Poly1305.Accumulator(IETF.RFC.`8439`.ChaCha20.stream(key: key, counter: 0, nonce: nonce))
-        mac.absorb(padded: associated[...])
+        mac.absorb(padded: ArraySlice(associated))
         mac.absorb(padded: ciphertext)
         var lengths = Swift.InlineArray<17, UInt8>(repeating: 0)
         for index in 0..<8 {

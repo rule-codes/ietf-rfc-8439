@@ -1,5 +1,5 @@
 extension IETF.RFC.`8439` {
-    @frozen public struct Key: Sendable, Hashable {
+    @frozen public struct Key: Hashable {
         public let bytes: [UInt8]
 
         public init?(_ bytes: [UInt8]) {

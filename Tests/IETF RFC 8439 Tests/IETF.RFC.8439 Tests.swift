@@ -22,6 +22,22 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
     }
 
     @Test
+    func `section 2.4.2: the encryption test vector, and the same operation decrypts it`() throws {
+        let key = try #require(IETF.RFC.`8439`.Key(Array(0...31)))
+        let nonce = try #require(IETF.RFC.`8439`.Nonce(hex("000000000000004a00000000")))
+        let plaintext = Array("Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.".utf8)
+        let ciphertext = IETF.RFC.`8439`.ChaCha20.applied(to: plaintext, key: key, counter: 1, nonce: nonce)
+        #expect(
+            ciphertext
+                == hex(
+                    "6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d8"
+                        + "07ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d"
+                )
+        )
+        #expect(IETF.RFC.`8439`.ChaCha20.applied(to: ciphertext, key: key, counter: 1, nonce: nonce) == plaintext)
+    }
+
+    @Test
     func `section 2.5.2: the Poly1305 test vector`() throws {
         let key = try #require(IETF.RFC.`8439`.Key(hex("85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b")))
         #expect(IETF.RFC.`8439`.Poly1305.tag(for: Array("Cryptographic Forum Research Group".utf8), key: key) == hex("a8061dc1305136c6c22b8baf0c0127a9"))
