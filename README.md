@@ -4,6 +4,13 @@ Swift implementation of RFC 8439: ChaCha20 and Poly1305, and the AEAD that joins
 
 Class: standard.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-8439", branch: "main")`
+- `.product(name: "IETF RFC 8439", package: "ietf-rfc-8439")`
+
 ## Products
 
 - `IETF RFC 8439` (library)
