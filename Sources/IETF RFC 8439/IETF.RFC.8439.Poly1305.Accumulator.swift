@@ -13,13 +13,13 @@ extension IETF.RFC.`8439`.Poly1305 {
         var h4: UInt64 = 0
 
         init(_ key: Swift.InlineArray<32, UInt8>) {
-            r0 = Self.word(key, 0) & 0x3ff_ffff
-            r1 = (Self.word(key, 3) >> 2) & 0x3ff_ff03
-            r2 = (Self.word(key, 6) >> 4) & 0x3ff_c0ff
-            r3 = (Self.word(key, 9) >> 6) & 0x3f0_3fff
-            r4 = (Self.word(key, 12) >> 8) & 0x00f_ffff
+            r0 = UInt64(key.span.bytes.load(fromByteOffset: 0, as: UInt32.self, .littleEndian)) & 0x3ff_ffff
+            r1 = (UInt64(key.span.bytes.load(fromByteOffset: 3, as: UInt32.self, .littleEndian)) >> 2) & 0x3ff_ff03
+            r2 = (UInt64(key.span.bytes.load(fromByteOffset: 6, as: UInt32.self, .littleEndian)) >> 4) & 0x3ff_c0ff
+            r3 = (UInt64(key.span.bytes.load(fromByteOffset: 9, as: UInt32.self, .littleEndian)) >> 6) & 0x3f0_3fff
+            r4 = (UInt64(key.span.bytes.load(fromByteOffset: 12, as: UInt32.self, .littleEndian)) >> 8) & 0x00f_ffff
             var s = Swift.InlineArray<4, UInt64>(repeating: 0)
-            for index in 0..<4 { s[index] = Self.word(key, 16 + index * 4) }
+            for index in 0..<4 { s[index] = UInt64(key.span.bytes.load(fromByteOffset: 16 + index * 4, as: UInt32.self, .littleEndian)) }
             self.s = s
         }
 
@@ -33,10 +33,6 @@ extension IETF.RFC.`8439`.Poly1305 {
 
 extension IETF.RFC.`8439`.Poly1305.Accumulator {
     static let mask: UInt64 = 0x3ff_ffff
-
-    static func word<let count: Int>(_ bytes: Swift.InlineArray<count, UInt8>, _ offset: Int) -> UInt64 {
-        UInt64(bytes[offset]) | UInt64(bytes[offset + 1]) << 8 | UInt64(bytes[offset + 2]) << 16 | UInt64(bytes[offset + 3]) << 24
-    }
 
     mutating func absorb(padded bytes: ArraySlice<UInt8>) {
         var offset = bytes.startIndex
@@ -53,11 +49,11 @@ extension IETF.RFC.`8439`.Poly1305.Accumulator {
     mutating func absorb(_ block: Swift.InlineArray<17, UInt8>) {
         let mask = Self.mask
         let (s1, s2, s3, s4) = (r1 * 5, r2 * 5, r3 * 5, r4 * 5)
-        h0 += Self.word(block, 0) & mask
-        h1 += (Self.word(block, 3) >> 2) & mask
-        h2 += (Self.word(block, 6) >> 4) & mask
-        h3 += (Self.word(block, 9) >> 6) & mask
-        h4 += (Self.word(block, 12) >> 8) | (UInt64(block[16]) << 24)
+        h0 += UInt64(block.span.bytes.load(fromByteOffset: 0, as: UInt32.self, .littleEndian)) & mask
+        h1 += (UInt64(block.span.bytes.load(fromByteOffset: 3, as: UInt32.self, .littleEndian)) >> 2) & mask
+        h2 += (UInt64(block.span.bytes.load(fromByteOffset: 6, as: UInt32.self, .littleEndian)) >> 4) & mask
+        h3 += (UInt64(block.span.bytes.load(fromByteOffset: 9, as: UInt32.self, .littleEndian)) >> 6) & mask
+        h4 += (UInt64(block.span.bytes.load(fromByteOffset: 12, as: UInt32.self, .littleEndian)) >> 8) | (UInt64(block[16]) << 24)
 
         let d0 = h0 * r0 + h1 * s4 + h2 * s3 + h3 * s2 + h4 * s1
         var d1 = h0 * r1 + h1 * r0 + h2 * s4 + h3 * s3 + h4 * s2

@@ -44,9 +44,9 @@ extension IETF.RFC.`8439`.ChaCha20 {
         state[1] = 0x3320_646e
         state[2] = 0x7962_2d32
         state[3] = 0x6b20_6574
-        for index in 0..<8 { state[4 + index] = Self.word(key.bytes, index * 4) }
+        for index in 0..<8 { state[4 + index] = key.bytes.span.bytes.load(fromByteOffset: index * 4, as: UInt32.self, .littleEndian) }
         state[12] = counter
-        for index in 0..<3 { state[13 + index] = Self.word(nonce.bytes, index * 4) }
+        for index in 0..<3 { state[13 + index] = nonce.bytes.span.bytes.load(fromByteOffset: index * 4, as: UInt32.self, .littleEndian) }
         var working = state
         for _ in 0..<10 {
             Self.quarter(&working, 0, 4, 8, 12)
@@ -82,9 +82,5 @@ extension IETF.RFC.`8439`.ChaCha20 {
 
     static func rolled(_ word: UInt32, _ bits: UInt32) -> UInt32 {
         word << bits | word >> (32 - bits)
-    }
-
-    static func word(_ bytes: [UInt8], _ index: Int) -> UInt32 {
-        UInt32(bytes[index]) | UInt32(bytes[index + 1]) << 8 | UInt32(bytes[index + 2]) << 16 | UInt32(bytes[index + 3]) << 24
     }
 }
