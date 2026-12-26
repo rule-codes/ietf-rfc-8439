@@ -1,5 +1,5 @@
 extension IETF.RFC.`8439` {
-    @frozen public enum Poly1305 {}
+    public enum Poly1305 {}
 }
 
 extension IETF.RFC.`8439`.Poly1305 {

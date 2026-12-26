@@ -1,5 +1,5 @@
 extension IETF.RFC.`8439` {
-    @frozen public enum AEAD {}
+    public enum AEAD {}
 }
 
 extension IETF.RFC.`8439`.AEAD {

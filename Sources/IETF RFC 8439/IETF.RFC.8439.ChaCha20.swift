@@ -1,5 +1,5 @@
 extension IETF.RFC.`8439` {
-    @frozen public enum ChaCha20 {}
+    public enum ChaCha20 {}
 }
 
 extension IETF.RFC.`8439`.ChaCha20 {
