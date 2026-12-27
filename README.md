@@ -1,5 +1,7 @@
 # ietf-rfc-8439
 
+An independent implementation of IETF RFC 8439. Not affiliated with, endorsed by or certified by the IETF.
+
 Swift implementation of RFC 8439: ChaCha20 and Poly1305, and the AEAD that joins them.
 
 Class: standard.
