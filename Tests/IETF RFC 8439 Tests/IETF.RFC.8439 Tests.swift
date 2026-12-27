@@ -26,7 +26,7 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
         let key = try #require(IETF.RFC.`8439`.Key(Array(0...31)))
         let nonce = try #require(IETF.RFC.`8439`.Nonce(hex("000000000000004a00000000")))
         let plaintext = Array("Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.".utf8)
-        let ciphertext = IETF.RFC.`8439`.ChaCha20.applied(to: plaintext, key: key, counter: 1, nonce: nonce)
+        let ciphertext = try IETF.RFC.`8439`.ChaCha20.applied(to: plaintext, key: key, counter: 1, nonce: nonce)
         #expect(
             ciphertext
                 == hex(
@@ -34,7 +34,7 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
                         + "07ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d"
                 )
         )
-        #expect(IETF.RFC.`8439`.ChaCha20.applied(to: ciphertext, key: key, counter: 1, nonce: nonce) == plaintext)
+        #expect(try IETF.RFC.`8439`.ChaCha20.applied(to: ciphertext, key: key, counter: 1, nonce: nonce) == plaintext)
     }
 
     @Test
@@ -156,13 +156,40 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
     }
 
     @Test
-    func `after the last block counter the key stream goes on from block zero`() throws {
+    func `the key stream ends at the last block counter and is not taken again from block zero`() throws {
         let key = try #require(IETF.RFC.`8439`.Key(Array(0...31)))
         let nonce = try #require(IETF.RFC.`8439`.Nonce(Array(1...12)))
-        #expect(
-            IETF.RFC.`8439`.ChaCha20.applied(to: [UInt8](repeating: 0, count: 100), key: key, counter: .max, nonce: nonce)
-                == IETF.RFC.`8439`.ChaCha20.block(key: key, counter: .max, nonce: nonce)
-                + IETF.RFC.`8439`.ChaCha20.block(key: key, counter: 0, nonce: nonce).prefix(36)
-        )
+        let last = try IETF.RFC.`8439`.ChaCha20.applied(to: [UInt8](repeating: 0, count: 64), key: key, counter: .max, nonce: nonce)
+        #expect(last == IETF.RFC.`8439`.ChaCha20.block(key: key, counter: .max, nonce: nonce))
+        #expect(throws: IETF.RFC.`8439`.ChaCha20.Error.counterExhausted) {
+            try IETF.RFC.`8439`.ChaCha20.applied(to: [UInt8](repeating: 0, count: 65), key: key, counter: .max, nonce: nonce)
+        }
+    }
+}
+
+extension `IETF.RFC.8439 Tests`.Test.Unit {
+
+    @Test(arguments: Wycheproof.aead)
+    func `Wycheproof ChaCha20-Poly1305 vectors`(_ test: Wycheproof.Test) throws {
+        let key = try #require(IETF.RFC.`8439`.Key(hex(test.key)))
+        guard let nonce = IETF.RFC.`8439`.Nonce(hex(test.nonce)) else {
+            #expect(test.result == .invalid)
+            return
+        }
+        let sealed = hex(test.ciphertext) + hex(test.tag)
+        let associated = hex(test.associated)
+        let opened = try? IETF.RFC.`8439`.AEAD.opened(sealed, key: key, nonce: nonce, associated: associated)
+        #expect(opened == (test.result == .valid ? hex(test.message) : nil))
+        if test.result == .valid {
+            #expect(IETF.RFC.`8439`.AEAD.sealed(hex(test.message), key: key, nonce: nonce, associated: associated) == sealed)
+        }
+    }
+
+    @Test(arguments: Wycheproof.stream)
+    func `Wycheproof ChaCha20 counter vectors`(_ test: Wycheproof.Test) throws {
+        let key = try #require(IETF.RFC.`8439`.Key(hex(test.key)))
+        let nonce = try #require(IETF.RFC.`8439`.Nonce(hex(test.nonce)))
+        let applied = try? IETF.RFC.`8439`.ChaCha20.applied(to: hex(test.message), key: key, counter: test.counter, nonce: nonce)
+        #expect(applied == (test.result == .valid ? hex(test.ciphertext) : nil))
     }
 }

@@ -20,7 +20,9 @@
             let (key, nonce) = (try #require(Self.cipherKey), try #require(Self.cipherNonce))
             let text = [UInt8](repeating: 0x2a, count: 200)
             Self.record("IETF.RFC.`8439`.ChaCha20.applied(to:key:counter:nonce:)", expected: 1) {
-                Benchmark.consume(IETF.RFC.`8439`.ChaCha20.applied(to: text, key: key, counter: 1, nonce: nonce))
+                do {
+                    Benchmark.consume(try IETF.RFC.`8439`.ChaCha20.applied(to: text, key: key, counter: 1, nonce: nonce))
+                } catch {}
             }
         }
 

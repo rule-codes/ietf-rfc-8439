@@ -33,6 +33,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.8439.AEAD` (enum)
 - `IETF.RFC.8439.AEAD.Error` (enum)
 - `IETF.RFC.8439.ChaCha20` (enum)
+- `IETF.RFC.8439.ChaCha20.Error` (enum)
 - `IETF.RFC.8439.Key` (struct)
 - `IETF.RFC.8439.Nonce` (struct)
 - `IETF.RFC.8439.Poly1305` (enum)

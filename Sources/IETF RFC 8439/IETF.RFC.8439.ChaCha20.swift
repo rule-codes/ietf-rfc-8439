@@ -15,7 +15,14 @@ extension IETF.RFC.`8439`.ChaCha20 {
         return bytes
     }
 
-    public static func applied(to text: [UInt8], key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
+    public static func applied(
+        to text: [UInt8],
+        key: IETF.RFC.`8439`.Key,
+        counter: UInt32,
+        nonce: IETF.RFC.`8439`.Nonce
+    ) throws(Error) -> [UInt8] {
+        let blocks = UInt64(text.count / 64 + (text.count % 64 == 0 ? 0 : 1))
+        guard blocks <= UInt64(UInt32.max) - UInt64(counter) + 1 else { throw .counterExhausted }
         CPU.Secret.mark(key.bytes.span.bytes)
         var result: [UInt8] = []
         result.reserveCapacity(text.count)
