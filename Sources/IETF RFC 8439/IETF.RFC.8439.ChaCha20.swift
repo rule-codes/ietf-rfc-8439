@@ -26,14 +26,15 @@ extension IETF.RFC.`8439`.ChaCha20 {
         nonce: IETF.RFC.`8439`.Nonce
     ) {
         var block = counter
-        var offset = text.startIndex
-        while offset < text.endIndex {
+        var octets = text.makeIterator()
+        var next = octets.next()
+        while next != nil {
             let stream = Self.stream(key: key, counter: block, nonce: nonce)
-            let end = min(offset + 64, text.endIndex)
-            for index in offset..<end {
-                result.append(text[index] ^ stream[index - offset])
+            for index in stream.indices {
+                guard let octet = next else { return }
+                result.append(octet ^ stream[index])
+                next = octets.next()
             }
-            offset = end
             block &+= 1
         }
     }
@@ -44,9 +45,9 @@ extension IETF.RFC.`8439`.ChaCha20 {
         state[1] = 0x3320_646e
         state[2] = 0x7962_2d32
         state[3] = 0x6b20_6574
-        for index in 0..<8 { state[4 + index] = key.bytes.span.bytes.load(fromByteOffset: index * 4, as: UInt32.self, .littleEndian) }
+        for index in 0..<8 { state[4 + index] = IETF.RFC.`8439`.word(key.bytes.span.bytes, at: index * 4) }
         state[12] = counter
-        for index in 0..<3 { state[13 + index] = nonce.bytes.span.bytes.load(fromByteOffset: index * 4, as: UInt32.self, .littleEndian) }
+        for index in 0..<3 { state[13 + index] = IETF.RFC.`8439`.word(nonce.bytes.span.bytes, at: index * 4) }
         var working = state
         for _ in 0..<10 {
             Self.quarter(&working, 0, 4, 8, 12)

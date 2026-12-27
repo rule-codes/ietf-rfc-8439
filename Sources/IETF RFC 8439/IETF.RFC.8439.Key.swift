@@ -17,5 +17,5 @@ extension IETF.RFC.`8439` {
 }
 
 extension IETF.RFC.`8439`.Key {
-    public static let length = 32
+    public static var length: Int { 32 }
 }

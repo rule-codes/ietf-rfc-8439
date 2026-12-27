@@ -10,5 +10,5 @@ extension IETF.RFC.`8439` {
 }
 
 extension IETF.RFC.`8439`.Nonce {
-    public static let length = 12
+    public static var length: Int { 12 }
 }

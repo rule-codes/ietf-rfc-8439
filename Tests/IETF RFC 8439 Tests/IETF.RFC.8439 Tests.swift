@@ -129,3 +129,40 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
         #expect(first.count == plaintext.count + IETF.RFC.`8439`.Poly1305.length)
     }
 }
+
+extension `IETF.RFC.8439 Tests`.Test.Unit {
+    @Test(arguments: [0, 1, 15, 16, 17, 31, 32, 33, 64, 1_024])
+    func `the largest key and message have the tag of section 2.5's arithmetic on whole numbers`(length: Int) throws {
+        let key = [UInt8](repeating: 0xff, count: 32)
+        let message = [UInt8](repeating: 0xff, count: length)
+        let tag = IETF.RFC.`8439`.Poly1305.tag(for: message, key: try #require(IETF.RFC.`8439`.Key(key)))
+        #expect(tag == schoolbook(message, key: key))
+    }
+
+    @Test(arguments: [UInt64(1), 2, 3, 4])
+    func `any key and message have the tag of section 2.5's arithmetic on whole numbers`(seed: UInt64) throws {
+        var state = seed
+        func octets(_ count: Int) -> [UInt8] {
+            (0..<count).map { _ in
+                state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+                return UInt8(truncatingIfNeeded: state >> 56)
+            }
+        }
+        for length in 0..<80 {
+            let (key, message) = (octets(32), octets(length))
+            let tag = IETF.RFC.`8439`.Poly1305.tag(for: message, key: try #require(IETF.RFC.`8439`.Key(key)))
+            #expect(tag == schoolbook(message, key: key))
+        }
+    }
+
+    @Test
+    func `after the last block counter the key stream goes on from block zero`() throws {
+        let key = try #require(IETF.RFC.`8439`.Key(Array(0...31)))
+        let nonce = try #require(IETF.RFC.`8439`.Nonce(Array(1...12)))
+        #expect(
+            IETF.RFC.`8439`.ChaCha20.applied(to: [UInt8](repeating: 0, count: 100), key: key, counter: .max, nonce: nonce)
+                == IETF.RFC.`8439`.ChaCha20.block(key: key, counter: .max, nonce: nonce)
+                + IETF.RFC.`8439`.ChaCha20.block(key: key, counter: 0, nonce: nonce).prefix(36)
+        )
+    }
+}
