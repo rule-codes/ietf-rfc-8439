@@ -1,10 +1,14 @@
+internal import CPU
+
 extension IETF.RFC.`8439` {
     public enum ChaCha20 {}
 }
 
 extension IETF.RFC.`8439`.ChaCha20 {
     public static func block(key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
+        CPU.Secret.mark(key.bytes.span.bytes)
         let stream = Self.stream(key: key, counter: counter, nonce: nonce)
+        CPU.Secret.mark(stream.span.bytes)
         var bytes: [UInt8] = []
         bytes.reserveCapacity(64)
         for index in 0..<64 { bytes.append(stream[index]) }
@@ -12,6 +16,7 @@ extension IETF.RFC.`8439`.ChaCha20 {
     }
 
     public static func applied(to text: [UInt8], key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
+        CPU.Secret.mark(key.bytes.span.bytes)
         var result: [UInt8] = []
         result.reserveCapacity(text.count)
         Self.apply(ArraySlice(text), into: &result, key: key, counter: counter, nonce: nonce)
@@ -30,6 +35,7 @@ extension IETF.RFC.`8439`.ChaCha20 {
         var next = octets.next()
         while next != nil {
             let stream = Self.stream(key: key, counter: block, nonce: nonce)
+            CPU.Secret.mark(stream.span.bytes)
             for index in stream.indices {
                 guard let octet = next else { return }
                 result.append(octet ^ stream[index])
@@ -40,6 +46,7 @@ extension IETF.RFC.`8439`.ChaCha20 {
     }
 
     static func stream(key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> Swift.InlineArray<64, UInt8> {
+        CPU.Secret.mark(key.bytes.span.bytes)
         var state = Swift.InlineArray<16, UInt32>(repeating: 0)
         state[0] = 0x6170_7865
         state[1] = 0x3320_646e

@@ -15,13 +15,15 @@ let package = Package(
         .library(name: "IETF RFC 8439", targets: ["IETF RFC 8439"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main")
+        .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
     ],
     targets: [
         .target(
             name: "IETF RFC 8439",
             dependencies: [
-                .product(name: "IETF RFC", package: "ietf-rfc")
+                .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "CPU", package: "cpu"),
             ]
         ),
         .testTarget(
