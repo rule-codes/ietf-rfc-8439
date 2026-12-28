@@ -178,10 +178,13 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
         }
         let sealed = hex(test.ciphertext) + hex(test.tag)
         let associated = hex(test.associated)
-        let opened = try? IETF.RFC.`8439`.AEAD.opened(sealed, key: key, nonce: nonce, associated: associated)
-        #expect(opened == (test.result == .valid ? hex(test.message) : nil))
         if test.result == .valid {
+            #expect(try IETF.RFC.`8439`.AEAD.opened(sealed, key: key, nonce: nonce, associated: associated) == hex(test.message))
             #expect(IETF.RFC.`8439`.AEAD.sealed(hex(test.message), key: key, nonce: nonce, associated: associated) == sealed)
+        } else {
+            #expect(throws: IETF.RFC.`8439`.AEAD.Error.self) {
+                try IETF.RFC.`8439`.AEAD.opened(sealed, key: key, nonce: nonce, associated: associated)
+            }
         }
     }
 
@@ -189,7 +192,12 @@ extension `IETF.RFC.8439 Tests`.Test.Unit {
     func `Wycheproof ChaCha20 counter vectors`(_ test: Wycheproof.Test) throws {
         let key = try #require(IETF.RFC.`8439`.Key(hex(test.key)))
         let nonce = try #require(IETF.RFC.`8439`.Nonce(hex(test.nonce)))
-        let applied = try? IETF.RFC.`8439`.ChaCha20.applied(to: hex(test.message), key: key, counter: test.counter, nonce: nonce)
-        #expect(applied == (test.result == .valid ? hex(test.ciphertext) : nil))
+        if test.result == .valid {
+            #expect(try IETF.RFC.`8439`.ChaCha20.applied(to: hex(test.message), key: key, counter: test.counter, nonce: nonce) == hex(test.ciphertext))
+        } else {
+            #expect(throws: IETF.RFC.`8439`.ChaCha20.Error.self) {
+                try IETF.RFC.`8439`.ChaCha20.applied(to: hex(test.message), key: key, counter: test.counter, nonce: nonce)
+            }
+        }
     }
 }
