@@ -1,9 +1,9 @@
 [
   {
     "place": "Sources/IETF RFC 8439/IETF.RFC.8439.swift word unseen",
-    "digest": "0a8c1d0add3facba-6ffac3c511d2193e",
+    "digest": "0a8c1d0add3facba-daf2e832e6013eb7",
     "claim": "safe",
     "reason": "The load needs offset >= 0 and offset + 4 <= the byte count, and takes any alignment. The callers hand over: a Key's 32 octets (the guard in Key.init(_:) and the loop in Key.init(half:) make that count) at 0 to 28; a Nonce's 12 octets (the guard in Nonce.init(_:)) at 0, 4 and 8; the 64 octets of ChaCha20.stream at 0 to 28; and a block, an InlineArray of 17 octets, at 0 to 12.",
-    "writer": 9819
+    "writer": 11689
   }
 ]
