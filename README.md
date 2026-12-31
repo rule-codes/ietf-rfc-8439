@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Besides its own tests, this package is covered by the public test data of Wycheproof.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-8439", branch: "main")`
