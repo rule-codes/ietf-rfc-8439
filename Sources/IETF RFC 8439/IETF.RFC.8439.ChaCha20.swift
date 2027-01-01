@@ -7,8 +7,8 @@ extension IETF.RFC.`8439` {
 extension IETF.RFC.`8439`.ChaCha20 {
     public static func block(key: IETF.RFC.`8439`.Key, counter: UInt32, nonce: IETF.RFC.`8439`.Nonce) -> [UInt8] {
         CPU.Secret.mark(key.bytes.span.bytes)
-        let stream = Self.stream(key: key, counter: counter, nonce: nonce)
-        CPU.Secret.mark(stream.span.bytes)
+        var stream = Self.stream(key: key, counter: counter, nonce: nonce)
+        CPU.Secret.mark(&stream)
         var bytes: [UInt8] = []
         bytes.reserveCapacity(64)
         for index in 0..<64 { bytes.append(stream[index]) }
@@ -41,8 +41,8 @@ extension IETF.RFC.`8439`.ChaCha20 {
         var octets = text.makeIterator()
         var next = octets.next()
         while next != nil {
-            let stream = Self.stream(key: key, counter: block, nonce: nonce)
-            CPU.Secret.mark(stream.span.bytes)
+            var stream = Self.stream(key: key, counter: block, nonce: nonce)
+            CPU.Secret.mark(&stream)
             for index in stream.indices {
                 guard let octet = next else { return }
                 result.append(octet ^ stream[index])

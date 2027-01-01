@@ -11,8 +11,8 @@ extension IETF.RFC.`8439`.Poly1305 {
         CPU.Secret.mark(key.bytes.span.bytes)
         var mac = Accumulator(key.bytes.span.bytes)
         mac.absorb(ArraySlice(message), padded: false)
-        let tag = mac.tag
-        CPU.Secret.release(tag.span.bytes)
+        var tag = mac.tag
+        CPU.Secret.release(&tag)
         var bytes: [UInt8] = []
         bytes.reserveCapacity(Self.length)
         for index in tag.indices { bytes.append(tag[index]) }

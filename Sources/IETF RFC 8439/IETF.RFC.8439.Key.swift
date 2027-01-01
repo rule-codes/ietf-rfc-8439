@@ -11,7 +11,8 @@ extension IETF.RFC.`8439` {
         }
 
         init(half stream: Swift.InlineArray<64, UInt8>) {
-            CPU.Secret.mark(stream.span.bytes)
+            var stream = stream
+            CPU.Secret.mark(&stream)
             var bytes: [UInt8] = []
             bytes.reserveCapacity(Self.length)
             for index in 0..<Self.length { bytes.append(stream[index]) }

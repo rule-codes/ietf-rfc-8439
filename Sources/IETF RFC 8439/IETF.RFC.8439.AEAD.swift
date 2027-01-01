@@ -11,8 +11,8 @@ extension IETF.RFC.`8439`.AEAD {
         sealed.reserveCapacity(plaintext.count &+ IETF.RFC.`8439`.Poly1305.length)
         IETF.RFC.`8439`.ChaCha20.apply(ArraySlice(plaintext), into: &sealed, key: key, counter: 1, nonce: nonce)
         CPU.Secret.release(sealed.span.bytes)
-        let tag = Self.tag(of: ArraySlice(sealed), key: key, nonce: nonce, associated: associated)
-        CPU.Secret.release(tag.span.bytes)
+        var tag = Self.tag(of: ArraySlice(sealed), key: key, nonce: nonce, associated: associated)
+        CPU.Secret.release(&tag)
         for index in tag.indices { sealed.append(tag[index]) }
         return sealed
     }
@@ -21,8 +21,8 @@ extension IETF.RFC.`8439`.AEAD {
         CPU.Secret.mark(key.bytes.span.bytes)
         let ciphertext = sealed.dropLast(IETF.RFC.`8439`.Poly1305.length)
         var received = sealed.suffix(IETF.RFC.`8439`.Poly1305.length).makeIterator()
-        let expected = Self.tag(of: ciphertext, key: key, nonce: nonce, associated: associated)
-        CPU.Secret.mark(expected.span.bytes)
+        var expected = Self.tag(of: ciphertext, key: key, nonce: nonce, associated: associated)
+        CPU.Secret.mark(&expected)
         var difference: UInt8 = 0
         for index in expected.indices {
             guard let octet = received.next() else { throw .forged }
@@ -46,8 +46,8 @@ extension IETF.RFC.`8439`.AEAD {
         nonce: IETF.RFC.`8439`.Nonce,
         associated: [UInt8]
     ) -> Swift.InlineArray<16, UInt8> {
-        let stream = IETF.RFC.`8439`.ChaCha20.stream(key: key, counter: 0, nonce: nonce)
-        CPU.Secret.mark(stream.span.bytes)
+        var stream = IETF.RFC.`8439`.ChaCha20.stream(key: key, counter: 0, nonce: nonce)
+        CPU.Secret.mark(&stream)
         var mac = IETF.RFC.`8439`.Poly1305.Accumulator(stream.span.bytes)
         mac.absorb(ArraySlice(associated), padded: true)
         mac.absorb(ciphertext, padded: true)
